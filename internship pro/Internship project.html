@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer-to-Customer Marketplace</title>
+    <style>
+        :root {
+            --primary-green: #4CAF50;
+            --dark-green: #2E7D32;
+            --light-green: #81C784;
+            --earth-brown: #8D6E63;
+            --accent-yellow: #FFC107;
+            --bg-light: #F1F8E9;
+            --text-dark: #1B5E20;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .navbar {
+            background-color: var(--primary-green);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--white);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-links a,
+        .nav-links button {
+            color: var(--white);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links button:hover {
+            background-color: var(--dark-green);
+        }
+
+        .cart-icon {
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: var(--accent-yellow);
+            color: var(--text-dark);
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        /* ===== VISUAL PRICE SETTER ===== */
+        .vps-icon-btn {
+            position: relative;
+            background: linear-gradient(135deg, #ff9800, #f44336) !important;
+            border-radius: 10px !important;
+            font-size: 1.4rem !important;
+            padding: 0.4rem 0.7rem !important;
+            box-shadow: 0 3px 10px rgba(255, 152, 0, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s !important;
+            display: none;
+        }
+
+        .vps-icon-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 18px rgba(255, 152, 0, 0.6);
+            background: linear-gradient(135deg, #e65100, #b71c1c) !important;
+        }
+
+        .vps-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #fff;
+            color: #e65100;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ff9800;
+        }
+
+        /* VPS Overlay */
+        #vps-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 3000;
+            overflow-y: auto;
+        }
+
+        #vps-overlay.open {
+            display: block;
+        }
+
+        .vps-panel {
+            background: #fff;
+            max-width: 960px;
+            margin: 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .vps-header {
+            background: linear-gradient(135deg, #ff9800, #f44336);
+            color: #fff;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .vps-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .vps-close {
+            background: rgba(255, 255, 255, 0.25);
+            border: none;
+            color: #fff;
+            font-size: 1.8rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .vps-close:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .vps-subtitle {
+            background: #fff8e1;
+            padding: 0.8rem 1.5rem;
+            color: #e65100;
+            font-size: 1rem;
+            font-weight: 600;
+            border-bottom: 2px solid #ffe0b2;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .vps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 0;
+            padding: 1rem;
+            gap: 1rem;
+            background: #f9f9f9;
+        }
+
+        .vps-crop-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 3px solid transparent;
+            position: relative;
+        }
+
+        .vps-crop-card:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.35);
+            border-color: #ff9800;
+        }
+
+        .vps-crop-card.added {
+            border-color: #4CAF50;
+        }
+
+        .vps-crop-img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .vps-crop-name {
+            padding: 0.5rem;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #333;
+            background: #fff;
+        }
+
+        .vps-price-tag {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #4CAF50;
+            color: #fff;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: none;
+        }
+
+        .vps-crop-card.added .vps-price-tag {
+            display: block;
+        }
+
+        .vps-tap-hint {
+            text-align: center;
+            color: #888;
+            font-size: 0.85rem;
+            padding: 0.5rem;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* VPS Price Modal */
+        #vps-price-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #vps-price-modal.open {
+            display: flex;
+        }
+
+        .vps-modal-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 0;
+            max-width: 380px;
+            width: 92%;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            animation: bounceIn 0.3s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            80% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .vps-modal-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .vps-modal-body {
+            padding: 1.2rem 1.5rem 1.5rem;
+        }
+
+        .vps-modal-crop-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-align: center;
+            color: #2E7D32;
+            margin-bottom: 1.2rem;
+        }
+
+        .vps-field {
+            margin-bottom: 1rem;
+        }
+
+        .vps-field-label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 0.4rem;
+        }
+
+        .vps-field-label .icon {
+            font-size: 1.5rem;
+        }
+
+        .vps-big-input {
+            width: 100%;
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 0.6rem 0.5rem;
+            border: 3px solid #ddd;
+            border-radius: 14px;
+            color: #1B5E20;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        .vps-big-input:focus {
+            border-color: #ff9800;
+        }
+
+        .vps-big-input::placeholder {
+            color: #ccc;
+            font-size: 1.5rem;
+        }
+
+        .vps-modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .vps-btn-confirm {
+            flex: 1;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 0.9rem;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .vps-btn-confirm:hover {
+            opacity: 0.88;
+        }
+
+        .vps-btn-cancel {
+            background: #eee;
+            color: #555;
+            border: none;
+            border-radius: 14px;
+            padding: 0.9rem 1.2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .vps-btn-cancel:hover {
+            background: #ddd;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .form-container {
+            max-width: 400px;
+            margin: 2rem auto;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .btn {
+            background-color: var(--primary-green);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--dark-green);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: var(--primary-green);
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-farmer {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+        }
+
+        .filter-group select,
+        .filter-group button {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .filter-group button.active {
+            background-color: var(--primary-green);
+            color: var(--white);
+        }
+
+        /* Product List */
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .product-list-item {
+            display: flex;
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .product-list-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .product-list-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .product-list-info {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-list-details {
+            margin-bottom: 1rem;
+        }
+
+        /* Cart */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+            margin-left: 1rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--dark-green);
+            color: var(--white);
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .filters {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                justify-content: space-between;
+            }
+
+            .product-list-item {
+                flex-direction: column;
+            }
+
+            .product-list-image {
+                width: 100%;
+                height: 200px;
+            }
+
+            .product-list-info {
+                padding: 1rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo">🌾 Krishi Mitra 🌾</div>
+            <div class="nav-links">
+                <a href="#" onclick="showPage('home')">Home</a>
+                <a href="#" onclick="showPage('products')">Products</a>
+                <select id="language-select" onchange="changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                </select>
+                <button onclick="showPage('login')" id="login-btn">Login</button>
+                <button onclick="showPage('catalog')" id="catalog-btn" class="catalog-icon"
+                    style="display: none; border: none; background: none; font-size: 1.5rem; cursor: pointer;"
+                    title="Catalog">📦</button>
+                <button onclick="openVPS()" id="vps-btn" class="vps-icon-btn" title="Quick Price Setter — ಬೆಲೆ ನಿಗದಿ">
+                    🏷️
+                    <span class="vps-badge" id="vps-count-badge">₹</span>
+                </button>
+                <button onclick="showPage('cart')" class="cart-icon">
+                    🛒 <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <h1 id="home-title">Welcome to Farmer-to-Customer Marketplace</h1>
+            <p id="home-desc">Fresh produce directly from farmers to your table.</p>
+            <button class="btn" onclick="showPage('products')">Browse Products</button>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login" class="page">
+            <div class="form-container">
+                <h2 id="login-title">Login</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="login-email">Email:</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password:</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-role">Role:</label>
+                        <select id="login-role" required>
+                            <option value="customer">Customer</option>
+                            <option value="farmer">Farmer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+                <p><a href="#" onclick="showPage('signup')">Don't have an account? Sign up</a></p>
+            </div>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signup" class="page">
+            <div class="form-container">
+                <h2 id="signup-title">Sign Up</h2>
+                <form onsubmit="signup(event)">
+                    <div class="form-group">
+                        <label for="signup-name">Name:</label>
+                        <input type="text" id="signup-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email:</label>
+                        <input type="email" id="signup-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password:</label>
+                        <input type="password" id="signup-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-role">Role:</label>
+                        <select id="signup-role" required>
+                            <option value="customer">Customer</option>
+                            <option value="farmer">Farmer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Sign Up</button>
+                </form>
+                <p><a href="#" onclick="showPage('login')">Already have an account? Login</a></p>
+            </div>
+        </div>
+
+        <!-- Products Page -->
+        <div id="products" class="page">
+            <h1 id="products-title">Our Products</h1>
+            <div class="filters">
+                <div class="filter-group">
+                    <label id="category-filter-label" for="category-filter">Category:</label>
+                    <select id="category-filter" onchange="filterProducts()">
+                        <option value="all">All Categories</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="rice">Rice</option>
+                        <option value="grains">Grains</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label id="view-filter-label" for="view-toggle">View:</label>
+                    <button id="grid-view-btn" class="btn active" onclick="setView('grid')">Grid</button>
+                    <button id="list-view-btn" class="btn" onclick="setView('list')">List</button>
+                </div>
+            </div>
+            <div class="product-grid" id="product-grid"></div>
+            <div class="product-list" id="product-list" style="display: none;"></div>
+        </div>
+
+        <!-- Product Detail Page -->
+        <div id="product-detail" class="page">
+            <div id="product-detail-content"></div>
+        </div>
+
+        <!-- Cart Page -->
+        <div id="cart" class="page">
+            <h1 id="cart-title">Your Cart</h1>
+            <div id="cart-items"></div>
+            <div id="cart-total"></div>
+            <button class="btn" id="checkout-btn" onclick="showPage('checkout')">Proceed to Checkout</button>
+        </div>
+
+        <!-- Checkout Page -->
+        <div id="checkout" class="page">
+            <h1 id="checkout-title">Checkout</h1>
+            <form onsubmit="placeOrder(event)">
+                <div class="form-group">
+                    <label id="address-label" for="address">Delivery Address:</label>
+                    <textarea id="address" required></textarea>
+                </div>
+                <div id="order-summary"></div>
+                <button type="submit" class="btn" id="place-order-btn">Place Order</button>
+            </form>
+        </div>
+
+        <!-- Farmer Dashboard -->
+        <div id="farmer-dashboard" class="page">
+            <h1 id="farmer-dashboard-title">Farmer Dashboard</h1>
+            <button class="btn" id="add-new-product-btn" onclick="showAddProductForm()">Add New Product</button>
+            <div id="farmer-products"></div>
+            <div id="add-product-form" style="display: none;">
+                <h2 id="add-product-title">Add Product</h2>
+                <form onsubmit="addProduct(event)">
+                    <div class="form-group">
+                        <label id="product-name-label" for="product-name">Name:</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="product-price-label" for="product-price">Price (₹):</label>
+                        <input type="number" id="product-price" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="product-image-label" for="product-image">Image URL:</label>
+                        <input type="url" id="product-image" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="product-category-label" for="product-category">Category:</label>
+                        <select id="product-category" required>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="grains">Grains</option>
+                            <option value="rice">Rice</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="product-stock-label" for="product-stock">Stock:</label>
+                        <input type="number" id="product-stock" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="product-phone-label" for="product-phone">Phone:</label>
+                        <input type="tel" id="product-phone" required>
+                    </div>
+                    <button type="submit" class="btn" id="add-product-submit-btn">Add Product</button>
+                </form>
+            </div>
+
+            <div id="edit-product-form" style="display: none; margin-top: 2rem;">
+                <h2 id="edit-product-title">Edit Product</h2>
+                <form onsubmit="saveEditProduct(event)">
+                    <input type="hidden" id="edit-product-id">
+                    <div class="form-group">
+                        <label for="edit-product-name">Name:</label>
+                        <input type="text" id="edit-product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-product-price">Price (₹):</label>
+                        <input type="number" id="edit-product-price" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-product-image">Image URL:</label>
+                        <input type="url" id="edit-product-image" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-product-category">Category:</label>
+                        <select id="edit-product-category" required>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="grains">Grains</option>
+                            <option value="rice">Rice</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-product-stock">Stock:</label>
+                        <input type="number" id="edit-product-stock" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-product-phone">Phone:</label>
+                        <input type="tel" id="edit-product-phone" required>
+                    </div>
+                    <button type="submit" class="btn">Save Changes</button>
+                    <button type="button" class="btn" style="background: #ccc; color: #333;"
+                        onclick="document.getElementById('edit-product-form').style.display='none'">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Catalog Page -->
+        <div id="catalog" class="page">
+            <h1 id="catalog-title">Global Product Catalog</h1>
+            <p id="catalog-desc">Select a product to quickly add it to your inventory.</p>
+            <div class="product-grid" id="catalog-grid"></div>
+
+            <!-- Price/Stock Form Modal -->
+            <div id="catalog-form-modal"
+                style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+                <div class="form-container" style="margin: 0; width: 90%; max-width: 400px;">
+                    <h2 id="catalog-form-title">Set Your Price & Stock</h2>
+                    <form onsubmit="addFromCatalog(event)">
+                        <input type="hidden" id="catalog-item-index">
+                        <div class="form-group">
+                            <label id="catalog-price-label" for="catalog-price">Your Price (₹):</label>
+                            <input type="number" id="catalog-price" required>
+                        </div>
+                        <div class="form-group">
+                            <label id="catalog-stock-label" for="catalog-stock">Stock Available:</label>
+                            <input type="number" id="catalog-stock" required>
+                        </div>
+                        <div class="form-group">
+                            <label id="catalog-phone-label" for="catalog-phone">Your Contact Phone:</label>
+                            <input type="tel" id="catalog-phone" required>
+                        </div>
+                        <button type="submit" class="btn">Add to My Products</button>
+                        <button type="button" class="btn" style="background: #ccc; color: #333; margin-top: 10px;"
+                            onclick="document.getElementById('catalog-form-modal').style.display='none'">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="customer-dashboard" class="page">
+            <h1 id="customer-dashboard-title">Customer Dashboard</h1>
+            <div id="customer-profile"></div>
+            <div id="order-history"></div>
+        </div>
+    </div>
+
+    <!-- ===== VISUAL PRICE SETTER OVERLAY ===== -->
+    <div id="vps-overlay">
+        <div class="vps-panel">
+            <div class="vps-header">
+                <h2>🏷️ &nbsp;<span id="vps-title">Quick Price Setter</span></h2>
+                <button class="vps-close" onclick="closeVPS()">✕</button>
+            </div>
+            <div class="vps-subtitle">
+                👇 <span id="vps-hint-text">Tap any crop picture to set your price</span>
+            </div>
+            <div class="vps-tap-hint" id="vps-tap-hint">👆 ಚಿತ್ರ ಮೇಲೆ ತಟ್ಟಿ / Tap image / चित्र पर टैप करें</div>
+            <div class="vps-grid" id="vps-grid"></div>
+        </div>
+    </div>
+
+    <!-- VPS Price Input Modal -->
+    <div id="vps-price-modal">
+        <div class="vps-modal-box">
+            <img id="vps-modal-img" src="" alt="" class="vps-modal-img">
+            <div class="vps-modal-body">
+                <div class="vps-modal-crop-name" id="vps-modal-crop-name"></div>
+                <div class="vps-field">
+                    <div class="vps-field-label"><span class="icon">💰</span> ₹ Price / ಬೆಲೆ</div>
+                    <input type="number" id="vps-input-price" class="vps-big-input" placeholder="0" min="1">
+                </div>
+                <div class="vps-field">
+                    <div class="vps-field-label"><span class="icon">📦</span> Stock (kg) / ಸ್ಟಾಕ್</div>
+                    <input type="number" id="vps-input-stock" class="vps-big-input" placeholder="0" min="1">
+                </div>
+                <div class="vps-field">
+                    <div class="vps-field-label"><span class="icon">📱</span> Phone / ಫೋನ್</div>
+                    <input type="tel" id="vps-input-phone" class="vps-big-input" placeholder="9876543210">
+                </div>
+                <div class="vps-modal-actions">
+                    <button class="vps-btn-confirm" onclick="confirmVPSPrice()">✅ Done</button>
+                    <button class="vps-btn-cancel" onclick="closeVPSModal()">✕</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p id="footer-text">&copy; 2024 Farmer-to-Customer Marketplace. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const translations = {
+            en: {
+                homeTitle: "Welcome to Farmer-to-Customer Marketplace",
+                homeDesc: "Fresh produce directly from farmers to your table.",
+                loginTitle: "Login",
+                signupTitle: "Sign Up",
+                productsTitle: "Our Products",
+                cartTitle: "Your Cart",
+                checkoutTitle: "Checkout",
+                farmerDashboardTitle: "Farmer Dashboard",
+                customerDashboardTitle: "Customer Dashboard",
+                footerText: "© 2024 Farmer-to-Customer Marketplace. All rights reserved.",
+                navHome: "Home",
+                navProducts: "Products",
+                navLogin: "Login",
+                navLogout: "Logout",
+                langEnglish: "English",
+                langHindi: "हिंदी",
+                langKannada: "ಕನ್ನಡ",
+                emailLabel: "Email:",
+                passwordLabel: "Password:",
+                roleLabel: "Role:",
+                nameLabel: "Name:",
+                addressLabel: "Delivery Address:",
+                phoneLabel: "Phone:",
+                categoryLabel: "Category:",
+                stockLabel: "Stock:",
+                imageLabel: "Image URL:",
+                priceLabel: "Price (₹):",
+                customerOption: "Customer",
+                farmerOption: "Farmer",
+                loginBtn: "Login",
+                signupBtn: "Sign Up",
+                browseProductsBtn: "Browse Products",
+                addToCartBtn: "Add to Cart",
+                gridViewBtn: "Grid",
+                listViewBtn: "List",
+                checkoutBtn: "Proceed to Checkout",
+                placeOrderBtn: "Place Order",
+                addNewProductBtn: "Add New Product",
+                addProductBtn: "Add Product",
+
+                filterCategoryLabel: "Category:",
+                filterViewLabel: "View:",
+                allCategoriesOption: "All Categories",
+                vegetablesOption: "Vegetables",
+                fruitsOption: "Fruits",
+                riceOption: "Rice",
+                grainsOption: "Grains",
+
+                noAccountLink: "Don't have an account? Sign up",
+                haveAccountLink: "Already have an account? Login",
+                totalLabel: "Total:",
+                quantityLabel: "Quantity:",
+                yourProductsTitle: "Your Products",
+                addProductTitle: "Add Product",
+                customerProfileTitle: "Customer Profile",
+                orderHistoryTitle: "Order History",
+                viewDetailsBtn: "View Details",
+                editBtn: "Edit",
+                deleteBtn: "Delete",
+                removeBtn: "Remove"
+            },
+            hi: {
+                homeTitle: "किसान-से-ग्राहक बाजार में आपका स्वागत है",
+                homeDesc: "ताजा उत्पाद सीधे किसानों से आपकी मेज तक।",
+                loginTitle: "लॉग इन",
+                signupTitle: "साइन अप",
+                productsTitle: "हमारे उत्पाद",
+                cartTitle: "आपकी कार्ट",
+                checkoutTitle: "चेकआउट",
+                farmerDashboardTitle: "किसान डैशबोर्ड",
+                customerDashboardTitle: "ग्राहक डैशबोर्ड",
+                footerText: "© 2024 किसान-से-ग्राहक बाजार। सभी अधिकार सुरक्षित।",
+                navHome: "होम",
+                navProducts: "उत्पाद",
+                navLogin: "लॉग इन",
+                navLogout: "लॉग आउट",
+
+                langEnglish: "English",
+                langHindi: "हिंदी",
+                langKannada: "ಕನ್ನಡ",
+                emailLabel: "ईमेल:",
+                passwordLabel: "पासवर्ड:",
+                roleLabel: "भूमिका:",
+                nameLabel: "नाम:",
+                addressLabel: "डिलीवरी पता:",
+                phoneLabel: "फोन:",
+                categoryLabel: "श्रेणी:",
+                stockLabel: "स्टॉक:",
+                imageLabel: "छवि URL:",
+                priceLabel: "मूल्य (₹):",
+
+                customerOption: "ग्राहक",
+                farmerOption: "किसान",
+
+                loginBtn: "लॉग इन",
+                signupBtn: "साइन अप",
+                browseProductsBtn: "उत्पाद ब्राउज़ करें",
+                addToCartBtn: "कार्ट में जोड़ें",
+                gridViewBtn: "ग्रिड",
+                listViewBtn: "सूची",
+                checkoutBtn: "चेकआउट पर जाएं",
+                placeOrderBtn: "ऑर्डर दें",
+                addNewProductBtn: "नया उत्पाद जोड़ें",
+                addProductBtn: "उत्पाद जोड़ें",
+
+                filterCategoryLabel: "श्रेणी:",
+                filterViewLabel: "दृश्य:",
+                allCategoriesOption: "सभी श्रेणियां",
+                vegetablesOption: "सब्जियां",
+                fruitsOption: "फल",
+                riceOption: "चावल",
+                grainsOption: "अनाज",
+
+                noAccountLink: "खाता नहीं है? साइन अप करें",
+                haveAccountLink: "पहले से खाता है? लॉग इन करें",
+
+                totalLabel: "कुल:",
+                quantityLabel: "मात्रा:",
+
+                yourProductsTitle: "आपके उत्पाद",
+                addProductTitle: "उत्पाद जोड़ें",
+                customerProfileTitle: "ग्राहक प्रोफाइल",
+                orderHistoryTitle: "ऑर्डर इतिहास",
+
+                viewDetailsBtn: "विवरण देखें",
+                editBtn: "संपादित करें",
+                deleteBtn: "मिटाएं",
+                removeBtn: "हटाएं"
+            },
+            kn: {
+                homeTitle: "ಕೃಷಿಕರಿಂದ ಗ್ರಾಹಕರಿಗೆ ಮಾರುಕಟ್ಟೆಗೆ ಸ್ವಾಗತ",
+                homeDesc: "ತಾಜಾ ಉತ್ಪನ್ನಗಳು ನೇರವಾಗಿ ಕೃಷಿಕರಿಂದ ನಿಮ್ಮ ಮೇಜಿಗೆ.",
+                loginTitle: "ಲಾಗಿನ್",
+                signupTitle: "ಸೈನ್ ಅಪ್",
+                productsTitle: "ನಮ್ಮ ಉತ್ಪನ್ನಗಳು",
+                cartTitle: "ನಿಮ್ಮ ಕಾರ್ಟ್",
+                checkoutTitle: "ಚೆಕ್ಔಟ್",
+                farmerDashboardTitle: "ಕೃಷಿಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                customerDashboardTitle: "ಗ್ರಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                footerText: "© 2024 ಕೃಷಿಕರಿಂದ ಗ್ರಾಹಕರಿಗೆ ಮಾರುಕಟ್ಟೆ. ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.",
+
+                navHome: "ಮುಖ್ಯ ಪುಟ",
+                navProducts: "ಉತ್ಪನ್ನಗಳು",
+                navLogin: "ಲಾಗಿನ್",
+                navLogout: "ಲಾಗ್ ಔಟ್",
+                langEnglish: "English",
+                langHindi: "हिंदी",
+                langKannada: "ಕನ್ನಡ",
+
+                emailLabel: "ಇಮೇಲ್:",
+                passwordLabel: "ಪಾಸ್‌ವರ್ಡ್:",
+                roleLabel: "ಪಾತ್ರ:",
+                nameLabel: "ಹೆಸರು:",
+                addressLabel: "ವಿತರಣಾ ವಿಳಾಸ:",
+                phoneLabel: "ದೂರವಾಣಿ:",
+                categoryLabel: "ವರ್ಗ:",
+                stockLabel: "ಸ್ಟಾಕ್:",
+                imageLabel: "ಚಿತ್ರ URL:",
+                priceLabel: "ಬೆಲೆ (₹):",
+
+                customerOption: "ಗ್ರಾಹಕ",
+                farmerOption: "ಕೃಷಿಕ",
+
+                loginBtn: "ಲಾಗಿನ್",
+                signupBtn: "ಸೈನ್ ಅಪ್",
+                browseProductsBtn: "ಉತ್ಪನ್ನಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ",
+                addToCartBtn: "ಕಾರ್ಟ್‌ಗೆ ಸೇರಿಸಿ",
+                gridViewBtn: "ಗ್ರಿಡ್",
+                listViewBtn: "ಪಟ್ಟಿ",
+                checkoutBtn: "ಚೆಕ್‌ಔಟ್‌ಗೆ ಮುಂದುವರಿಸಿ",
+                placeOrderBtn: "ಆದೇಶವನ್ನು ನೀಡಿ",
+                addNewProductBtn: "ಹೊಸ ಉತ್ಪನ್ನವನ್ನು ಸೇರಿಸಿ",
+                addProductBtn: "ಉತ್ಪನ್ನವನ್ನು ಸೇರಿಸಿ",
+                filterCategoryLabel: "ವರ್ಗ:",
+                filterViewLabel: "ನೋಟ:",
+
+                allCategoriesOption: "ಎಲ್ಲಾ ವರ್ಗಗಳು",
+                vegetablesOption: "ತರಕಾರಿಗಳು",
+                fruitsOption: "ಹಣ್ಣುಗಳು",
+                riceOption: "ಅಕ್ಕಿ",
+                grainsOption: "ಧಾನ್ಯಗಳು",
+                noAccountLink: "ಖಾತೆ ಇಲ್ಲವೇ? ಸೈನ್ ಅಪ್ ಮಾಡಿ",
+                haveAccountLink: "ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ? ಲಾಗಿನ್ ಮಾಡಿ",
+
+                totalLabel: "ಒಟ್ಟು:",
+                quantityLabel: "ಪ್ರಮಾಣ:",
+
+                yourProductsTitle: "ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು",
+                addProductTitle: "ಉತ್ಪನ್ನವನ್ನು ಸೇರಿಸಿ",
+                customerProfileTitle: "ಗ್ರಾಹಕ ಪ್ರೊಫೈಲ್",
+                orderHistoryTitle: "ಆದೇಶ ಇತಿಹಾಸ",
+
+                viewDetailsBtn: "ವಿವರಗಳನ್ನು ನೋಡಿ",
+                editBtn: "ಸಂಪಾದಿಸಿ",
+                deleteBtn: "ಅಳಿಸಿ",
+                removeBtn: "ತೆಗೆದುಹಾಕಿ"
+            }
+        };
+
+        const API_URL = 'http://localhost:3000/api';
+        let products = [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let orders = [];
+        let currentLanguage = localStorage.getItem('language') || 'en';
+
+        const standardCatalog = [
+            { name: "Tomatoes", image: "https://www.almanac.com/sites/default/files/image_nodes/tomatoes_helios4eos_gettyimages-edit.jpeg", category: "vegetables" },
+            { name: "Apples", image: "https://images2.alphacoders.com/719/thumb-1920-719435.jpg", category: "fruits" },
+            { name: "Guava", image: "https://th.bing.com/th/id/OIP.2f4JYCyah-Rcy1hdsdo9XAHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3", category: "fruits" },
+            { name: "Wheat", image: "https://cdn.britannica.com/80/157180-050-7B906E02/Heads-wheat-grains.jpg", category: "grains" },
+            { name: "Potatoes", image: "https://cdn.pixabay.com/photo/2016/08/11/08/43/potatoes-1585060_1280.jpg", category: "vegetables" },
+            { name: "Bananas", image: "https://tse4.mm.bing.net/th/id/OIP.5_2DBg--LsqXsxBM8P9NrwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3", category: "fruits" },
+            { name: "Onions", image: " https://tse3.mm.bing.net/th/id/OIP.nlu81n6rinXkwCxmE3ZsjAHaEo?rs=1&pid=ImgDetMain&o=7&rm=3", category: "vegetables" },
+            { name: "Carrots", image: "https://img.freepik.com/premium-photo/heap-carrots-vegetable-isolated-white-background_1028938-110800.jpg", category: "vegetables" },
+            { name: "Cabbage", image: " https://static.vecteezy.com/system/resources/thumbnails/001/738/546/small_2x/cabbage-in-a-basket-on-a-wooden-table-free-photo.jpg", category: "vegetables" },
+            { name: "Spinach", image: " https://img.freepik.com/premium-photo/highquality-organic-spinach-bundle-professional-product-photography-backgrounds-textures_349618-32391.jpg?w=1380", category: "vegetables" },
+            { name: "Mangoes", image: " https://static.vecteezy.com/system/resources/thumbnails/003/933/011/small_2x/fresh-mango-fruit-free-photo.jpg", category: "fruits" },
+            { name: "Oranges", image: " https://cdn.pixabay.com/photo/2023/05/07/01/11/orange-7975373_1280.jpg", category: "fruits" },
+            { name: "Grapes", image: " https://5.imimg.com/data5/SELLER/Default/2025/3/497296003/VO/CL/ME/241025270/grapes-1000x1000.jpg", category: "fruits" },
+            { name: "Cauliflower", image: " https://th.bing.com/th/id/OIP.IoGVtyNEwJVNfCsVE3N-7QHaE6?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3", category: "vegetables" },
+            { name: "Brown Rice", image: "https://tse2.mm.bing.net/th/id/OIP.fTDGE6ozR5-VLz2n_-9XYgHaEK?rs=1&pid=ImgDetMain&o=7&rm=3", category: "rice" },
+            { name: "Corn", image: "  https://static.vecteezy.com/system/resources/previews/030/636/957/non_2x/corn-image-hd-free-photo.jpg", category: "vegetables" },
+            { name: "Pineapple", image: "  https://tse3.mm.bing.net/th/id/OIP.XlF-UXkfEiX79yBwfHEl4AHaE9?rs=1&pid=ImgDetMain&o=7&rm=3", category: "fruits" },
+            { name: "Capsicum", image: "https://tse3.mm.bing.net/th/id/OIP.4eOhUsPuDthMIfBWb1smyAHaE9?rs=1&pid=ImgDetMain&o=7&rm=3", category: "vegetables" },
+            { name: "Brinjal", image: "https://5.imimg.com/data5/SELLER/Default/2021/1/HF/YX/YE/10240543/organic-brinjal-1000x1000.jpg", category: "vegetables" },
+            { name: "Pomegranate", image: " https://static.vecteezy.com/system/resources/previews/002/158/926/original/top-view-of-pomegranate-fruit-free-photo.jpg", category: "fruits" }
+        ];
+
+        async function fetchProducts() {
+            try {
+                const response = await fetch(`${API_URL}/products`);
+                products = await response.json();
+            } catch (error) {
+                console.error("Error fetching products:", error);
+            }
+        }
+
+        async function fetchOrders() {
+            if (!currentUser) return;
+            try {
+                const response = await fetch(`${API_URL}/orders/${currentUser.id}`);
+                orders = await response.json();
+            } catch (error) {
+                console.error("Error fetching orders:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            changeLanguage();
+            updateCartCount();
+            await fetchProducts();
+            if (currentUser) {
+                updateNavForLoggedInUser();
+                if (currentUser.role === 'farmer') {
+                    showPage('farmer-dashboard');
+                } else {
+                    await fetchOrders();
+                    showPage('customer-dashboard');
+                }
+            } else {
+                showPage('home');
+            }
+            renderProducts();
+        });
+
+        function changeLanguage() {
+            currentLanguage = document.getElementById('language-select').value;
+            localStorage.setItem('language', currentLanguage);
+            updateTexts();
+        }
+
+        function updateTexts() {
+            const t = translations[currentLanguage];
+            document.getElementById('home-title').textContent = t.homeTitle;
+            document.getElementById('home-desc').textContent = t.homeDesc;
+            document.getElementById('login-title').textContent = t.loginTitle;
+            document.getElementById('signup-title').textContent = t.signupTitle;
+            document.getElementById('products-title').textContent = t.productsTitle;
+            document.getElementById('cart-title').textContent = t.cartTitle;
+            document.getElementById('checkout-title').textContent = t.checkoutTitle;
+            document.getElementById('farmer-dashboard-title').textContent = t.farmerDashboardTitle;
+            document.getElementById('customer-dashboard-title').textContent = t.customerDashboardTitle;
+            document.title = t.homeTitle;
+
+
+            document.querySelector('a[href="#"][onclick*="showPage(\'home\'"]').textContent = t.navHome;
+            document.querySelector('a[href="#"][onclick*="showPage(\'products\'"]').textContent = t.navProducts;
+            const loginBtn = document.getElementById('login-btn');
+            if (loginBtn) {
+                loginBtn.textContent = currentUser ? t.navLogout : t.navLogin;
+            }
+
+
+            const langSelect = document.getElementById('language-select');
+            if (langSelect) {
+                langSelect.querySelector('option[value="en"]').textContent = t.langEnglish;
+                langSelect.querySelector('option[value="hi"]').textContent = t.langHindi;
+                langSelect.querySelector('option[value="kn"]').textContent = t.langKannada;
+            }
+
+
+            const emailLabels = document.querySelectorAll('label[for*="email"]');
+            emailLabels.forEach(label => label.textContent = t.emailLabel);
+
+            const passwordLabels = document.querySelectorAll('label[for*="password"]');
+            passwordLabels.forEach(label => label.textContent = t.passwordLabel);
+
+            const roleLabels = document.querySelectorAll('label[for*="role"]');
+            roleLabels.forEach(label => label.textContent = t.roleLabel);
+
+            const nameLabels = document.querySelectorAll('label[for*="name"]');
+            nameLabels.forEach(label => label.textContent = t.nameLabel);
+
+            const customerOptions = document.querySelectorAll('option[value="customer"]');
+            customerOptions.forEach(option => option.textContent = t.customerOption);
+
+            const farmerOptions = document.querySelectorAll('option[value="farmer"]');
+            farmerOptions.forEach(option => option.textContent = t.farmerOption);
+
+
+            const loginButtons = document.querySelectorAll('button[type="submit"]');
+            loginButtons.forEach(btn => {
+                if (btn.closest('#login')) btn.textContent = t.loginBtn;
+                if (btn.closest('#signup')) btn.textContent = t.signupBtn;
+            });
+
+            const browseBtn = document.querySelector('button[onclick*="showPage(\'products\'"]');
+            if (browseBtn) browseBtn.textContent = t.browseProductsBtn;
+
+
+            const categoryFilterLabel = document.getElementById('category-filter-label');
+            if (categoryFilterLabel) categoryFilterLabel.textContent = t.filterCategoryLabel;
+
+            const viewFilterLabel = document.getElementById('view-filter-label');
+            if (viewFilterLabel) viewFilterLabel.textContent = t.filterViewLabel;
+
+
+            const categoryFilter = document.getElementById('category-filter');
+            if (categoryFilter) {
+                categoryFilter.querySelector('option[value="all"]').textContent = t.allCategoriesOption;
+                categoryFilter.querySelector('option[value="vegetables"]').textContent = t.vegetablesOption;
+                categoryFilter.querySelector('option[value="fruits"]').textContent = t.fruitsOption;
+                categoryFilter.querySelector('option[value="rice"]').textContent = t.riceOption;
+                categoryFilter.querySelector('option[value="grains"]').textContent = t.grainsOption;
+            }
+
+            const addNewProductBtn = document.getElementById('add-new-product-btn');
+            if (addNewProductBtn) addNewProductBtn.textContent = t.addNewProductBtn;
+
+            const addProductTitle = document.getElementById('add-product-title');
+            if (addProductTitle) addProductTitle.textContent = t.addProductTitle;
+
+            document.querySelectorAll('label[for*="price"]').forEach(label => label.textContent = t.priceLabel);
+            document.querySelectorAll('label[for*="image"]').forEach(label => label.textContent = t.imageLabel);
+            document.querySelectorAll('label[for*="category"]').forEach(label => label.textContent = t.categoryLabel);
+            document.querySelectorAll('label[for*="stock"]').forEach(label => label.textContent = t.stockLabel);
+            document.querySelectorAll('label[for*="phone"]').forEach(label => label.textContent = t.phoneLabel);
+
+            const productCategorySelects = document.querySelectorAll('select[id*="product-category"]');
+            productCategorySelects.forEach(select => {
+                if (select.querySelector('option[value="vegetables"]')) select.querySelector('option[value="vegetables"]').textContent = t.vegetablesOption;
+                if (select.querySelector('option[value="fruits"]')) select.querySelector('option[value="fruits"]').textContent = t.fruitsOption;
+                if (select.querySelector('option[value="grains"]')) select.querySelector('option[value="grains"]').textContent = t.grainsOption;
+                if (select.querySelector('option[value="rice"]')) select.querySelector('option[value="rice"]').textContent = t.riceOption;
+            });
+
+            if (document.getElementById('products').classList.contains('active')) {
+                renderProducts();
+            }
+            if (document.getElementById('cart').classList.contains('active')) {
+                renderCart();
+            }
+            if (document.getElementById('farmer-dashboard').classList.contains('active')) {
+                renderFarmerDashboard();
+            }
+            if (document.getElementById('customer-dashboard').classList.contains('active')) {
+                renderCustomerDashboard();
+            }
+        }
+
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active', 'fade-in');
+            if (pageId === 'products') renderProducts();
+            if (pageId === 'cart') renderCart();
+            if (pageId === 'farmer-dashboard') renderFarmerDashboard();
+            if (pageId === 'customer-dashboard') renderCustomerDashboard();
+            if (pageId === 'catalog') renderCatalog();
+        }
+
+        async function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value.trim();
+            const role = document.getElementById('login-role').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, role })
+                });
+
+                if (response.ok) {
+                    currentUser = await response.json();
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    updateNavForLoggedInUser();
+                    if (role === 'farmer') {
+                        showPage('farmer-dashboard');
+                    } else {
+                        await fetchOrders();
+                        showPage('customer-dashboard');
+                    }
+                    alert('Login successful!');
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Invalid credentials!');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Error logging in.');
+            }
+        }
+
+        async function signup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value.trim();
+            const role = document.getElementById('signup-role').value;
+
+            try {
+                const response = await fetch(`${API_URL}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role })
+                });
+
+                if (response.ok) {
+                    alert('Signup successful! Please login.');
+                    showPage('login');
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Signup failed!');
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+                alert('Error signing up.');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateNavForLoggedInUser();
+            showPage('home');
+        }
+
+        function updateNavForLoggedInUser() {
+            const loginBtn = document.getElementById('login-btn');
+            const catalogBtn = document.getElementById('catalog-btn');
+            const vpsBtn = document.getElementById('vps-btn');
+            if (currentUser) {
+                loginBtn.textContent = 'Logout';
+                loginBtn.onclick = logout;
+                if (currentUser.role === 'farmer') {
+                    catalogBtn.style.display = 'inline-block';
+                    vpsBtn.style.display = 'inline-flex';
+                } else {
+                    catalogBtn.style.display = 'none';
+                    vpsBtn.style.display = 'none';
+                }
+            } else {
+                loginBtn.textContent = 'Login';
+                loginBtn.onclick = () => showPage('login');
+                catalogBtn.style.display = 'none';
+                vpsBtn.style.display = 'none';
+            }
+        }
+
+        // ========== VISUAL PRICE SETTER LOGIC ==========
+        let vpsCurrentIndex = null;
+        // Track prices set per catalog item in this session
+        let vpsPriceMap = {}; // index -> { price, stock }
+
+        function openVPS() {
+            if (!currentUser || currentUser.role !== 'farmer') return;
+            renderVPSGrid();
+            document.getElementById('vps-overlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVPS() {
+            document.getElementById('vps-overlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function renderVPSGrid() {
+            const grid = document.getElementById('vps-grid');
+            grid.innerHTML = '';
+            standardCatalog.forEach((item, index) => {
+                const isAdded = !!vpsPriceMap[index];
+                const card = document.createElement('div');
+                card.className = 'vps-crop-card' + (isAdded ? ' added' : '');
+                card.onclick = () => openVPSModal(index);
+                const priceInfo = isAdded ? `₹${vpsPriceMap[index].price}` : '';
+                card.innerHTML = `
+                    <div class="vps-price-tag">${priceInfo}</div>
+                    <img src="${item.image}" alt="${item.name}" class="vps-crop-img" onerror="this.src='https://via.placeholder.com/160x130?text=${item.name}'">
+                    <div class="vps-crop-name">${item.name}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openVPSModal(index) {
+            vpsCurrentIndex = index;
+            const item = standardCatalog[index];
+            document.getElementById('vps-modal-img').src = item.image;
+            document.getElementById('vps-modal-crop-name').textContent = item.name;
+            // Pre-fill if already set
+            if (vpsPriceMap[index]) {
+                document.getElementById('vps-input-price').value = vpsPriceMap[index].price;
+                document.getElementById('vps-input-stock').value = vpsPriceMap[index].stock;
+                document.getElementById('vps-input-phone').value = vpsPriceMap[index].phone || '';
+            } else {
+                document.getElementById('vps-input-price').value = '';
+                document.getElementById('vps-input-stock').value = '';
+                document.getElementById('vps-input-phone').value = '';
+            }
+            document.getElementById('vps-price-modal').classList.add('open');
+            setTimeout(() => document.getElementById('vps-input-price').focus(), 200);
+        }
+
+        function closeVPSModal() {
+            document.getElementById('vps-price-modal').classList.remove('open');
+            vpsCurrentIndex = null;
+        }
+
+        async function confirmVPSPrice() {
+            const price = parseFloat(document.getElementById('vps-input-price').value);
+            const stock = parseInt(document.getElementById('vps-input-stock').value);
+            const phone = document.getElementById('vps-input-phone').value.trim();
+
+            if (!price || price <= 0) {
+                document.getElementById('vps-input-price').style.borderColor = '#f44336';
+                document.getElementById('vps-input-price').focus();
+                return;
+            }
+            if (!stock || stock <= 0) {
+                document.getElementById('vps-input-stock').style.borderColor = '#f44336';
+                document.getElementById('vps-input-stock').focus();
+                return;
+            }
+
+            const item = standardCatalog[vpsCurrentIndex];
+            const description = `${item.name} from ${currentUser.name}`;
+
+            try {
+                const response = await fetch(`${API_URL}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: item.name,
+                        price,
+                        image: item.image,
+                        category: item.category,
+                        farmer: currentUser.name,
+                        phone: phone || currentUser.phone || '',
+                        stock,
+                        description
+                    })
+                });
+
+                if (response.ok) {
+                    vpsPriceMap[vpsCurrentIndex] = { price, stock, phone };
+                    await fetchProducts();
+                    // Update badge count
+                    document.getElementById('vps-count-badge').textContent = Object.keys(vpsPriceMap).length;
+                    closeVPSModal();
+                    renderVPSGrid();
+                    // Flash success on card
+                    const cards = document.querySelectorAll('.vps-crop-card');
+                    if (cards[vpsCurrentIndex]) {
+                        cards[vpsCurrentIndex].style.background = '#e8f5e9';
+                        setTimeout(() => cards[vpsCurrentIndex].style.background = '', 600);
+                    }
+                } else {
+                    alert('Could not save. Please try again.');
+                }
+            } catch (error) {
+                console.error('VPS save error:', error);
+                alert('Server error. Please check connection.');
+            }
+        }
+
+        let currentCategory = 'all';
+        let currentView = 'grid';
+
+        function renderProducts() {
+            const filteredProducts = currentCategory === 'all' ? products : products.filter(p => p.category === currentCategory);
+
+            if (currentView === 'grid') {
+                renderGridView(filteredProducts);
+            } else {
+                renderListView(filteredProducts);
+            }
+        }
+
+        function renderGridView(productsToShow) {
+            const t = translations[currentLanguage];
+            const grid = document.getElementById('product-grid');
+            const list = document.getElementById('product-list');
+            grid.style.display = 'grid';
+            list.style.display = 'none';
+            grid.innerHTML = '';
+            productsToShow.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">₹${product.price}</div>
+                        <div class="product-farmer">${product.farmer}</div>
+                        <button class="btn" onclick="viewProduct(${product.id})">${t.viewDetailsBtn}</button>
+                        <button class="btn" onclick="addToCart(${product.id})">${t.addToCartBtn}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderListView(productsToShow) {
+            const t = translations[currentLanguage];
+            const grid = document.getElementById('product-grid');
+            const list = document.getElementById('product-list');
+            grid.style.display = 'none';
+            list.style.display = 'flex';
+            list.innerHTML = '';
+            productsToShow.forEach(product => {
+                const item = document.createElement('div');
+                item.className = 'product-list-item';
+                item.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-list-image">
+                    <div class="product-list-info">
+                        <div class="product-list-details">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-price">₹${product.price}</div>
+                            <div class="product-farmer">${product.farmer}</div>
+                            <div style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">${product.description}</div>
+                        </div>
+                        <div>
+                            <button class="btn" onclick="viewProduct(${product.id})">${t.viewDetailsBtn}</button>
+                            <button class="btn" onclick="addToCart(${product.id})">${t.addToCartBtn}</button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function filterProducts() {
+            currentCategory = document.getElementById('category-filter').value;
+            renderProducts();
+        }
+
+        function setView(view) {
+            currentView = view;
+            document.getElementById('grid-view-btn').classList.toggle('active', view === 'grid');
+            document.getElementById('list-view-btn').classList.toggle('active', view === 'list');
+            renderProducts();
+        }
+
+        function viewProduct(id) {
+            const product = products.find(p => p.id === id);
+            const content = document.getElementById('product-detail-content');
+            content.innerHTML = `
+                <img src="${product.image}" alt="${product.name}" style="max-width: 100%; height: 300px; object-fit: cover;">
+                <h2>${product.name}</h2>
+                <p><strong>Price:</strong> ₹${product.price}</p>
+                <p><strong>Description:</strong> ${product.description}</p>
+                <p><strong>Farmer:</strong> ${product.farmer}</p>
+                <p><strong>Phone:</strong> ${product.phone}</p>
+                <div class="quantity-controls">
+                    <button onclick="changeQuantity(${product.id}, -1)">-</button>
+                    <input type="number" id="quantity-${product.id}" value="1" min="1" max="${product.stock}">
+                    <button onclick="changeQuantity(${product.id}, 1)">+</button>
+                </div>
+                <button class="btn" onclick="addToCart(${product.id}, parseInt(document.getElementById('quantity-${product.id}').value))">Add to Cart</button>
+                <button class="btn" onclick="showPage('products')">Back to Products</button>
+            `;
+            showPage('product-detail');
+        }
+
+        function changeQuantity(id, delta) {
+            const input = document.getElementById(`quantity-${id}`);
+            let qty = parseInt(input.value) + delta;
+            qty = Math.max(1, Math.min(qty, products.find(p => p.id === id).stock));
+            input.value = qty;
+        }
+
+        function addToCart(id, qty = 1) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity += qty;
+            } else {
+                cart.push({ ...product, quantity: qty });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert('Added to cart!');
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function renderCart() {
+            const t = translations[currentLanguage];
+            const itemsDiv = document.getElementById('cart-items');
+            const totalDiv = document.getElementById('cart-total');
+            itemsDiv.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="cart-item-details">
+                        <div>${item.name}</div>
+                        <div>₹${item.price} x ${item.quantity} = ₹${item.price * item.quantity}</div>
+                    </div>
+                    <div class="quantity-controls">
+                        <button onclick="updateCartQuantity(${item.id}, ${item.quantity - 1})">-</button>
+                        <span>${t.quantityLabel} ${item.quantity}</span>
+                        <button onclick="updateCartQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                        <button onclick="removeFromCart(${item.id})">${t.removeBtn}</button>
+                    </div>
+                `;
+                itemsDiv.appendChild(itemDiv);
+            });
+            totalDiv.innerHTML = `<h3>${t.totalLabel} ₹${total}</h3>`;
+        }
+
+        function updateCartQuantity(id, qty) {
+            if (qty <= 0) {
+                removeFromCart(id);
+                return;
+            }
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity = qty;
+                localStorage.setItem('cart', JSON.stringify(cart));
+                renderCart();
+                updateCartCount();
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            updateCartCount();
+        }
+
+        async function placeOrder(event) {
+            event.preventDefault();
+
+            if (!currentUser) {
+                alert('Please login first to place an order!');
+                showPage('login');
+                return;
+            }
+
+            const address = document.getElementById('address').value;
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+            try {
+                const response = await fetch(`${API_URL}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: currentUser.id,
+                        total,
+                        address,
+                        items: cart,
+                        date: new Date().toISOString()
+                    })
+                });
+
+                if (response.ok) {
+                    cart = [];
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateCartCount();
+                    await fetchOrders();
+                    alert('Order placed successfully!');
+                    showPage('customer-dashboard');
+                }
+            } catch (error) {
+                console.error("Error placing order:", error);
+            }
+        }
+
+        function renderFarmerDashboard() {
+            const t = translations[currentLanguage];
+            const farmerProducts = products.filter(p => p.farmer === currentUser.name);
+            const productsDiv = document.getElementById('farmer-products');
+            productsDiv.innerHTML = `<h2>${t.yourProductsTitle}</h2>`;
+            farmerProducts.forEach(product => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'product-card';
+                productDiv.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">₹${product.price}</div>
+                        <div>${t.stockLabel} ${product.stock}</div>
+                        <button class="btn" onclick="editProduct(${product.id})">${t.editBtn}</button>
+                        <button class="btn" onclick="deleteProduct(${product.id})">${t.deleteBtn}</button>
+                    </div>
+                `;
+                productsDiv.appendChild(productDiv);
+            });
+        }
+
+        function showAddProductForm() {
+            document.getElementById('add-product-form').style.display = 'block';
+        }
+
+        async function addProduct(event) {
+            event.preventDefault();
+            const name = document.getElementById('product-name').value;
+            const price = parseFloat(document.getElementById('product-price').value);
+            const image = document.getElementById('product-image').value;
+            const category = document.getElementById('product-category').value;
+            const stock = parseInt(document.getElementById('product-stock').value);
+            const phone = document.getElementById('product-phone').value;
+            const description = `${name} from ${currentUser.name}`;
+
+            try {
+                const response = await fetch(`${API_URL}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, price, image, category, farmer: currentUser.name, phone, stock, description })
+                });
+
+                if (response.ok) {
+                    await fetchProducts(); // Refresh list from DB
+                    renderFarmerDashboard();
+                    document.getElementById('add-product-form').style.display = 'none';
+                    event.target.reset();
+                    alert('Product added!');
+                }
+            } catch (error) {
+                console.error("Error adding product:", error);
+            }
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                document.getElementById('edit-product-id').value = product.id;
+                document.getElementById('edit-product-name').value = product.name;
+                document.getElementById('edit-product-price').value = product.price;
+                document.getElementById('edit-product-image').value = product.image;
+                document.getElementById('edit-product-category').value = product.category;
+                document.getElementById('edit-product-stock').value = product.stock;
+                document.getElementById('edit-product-phone').value = product.phone;
+
+                document.getElementById('edit-product-form').style.display = 'block';
+                document.getElementById('add-product-form').style.display = 'none';
+
+                document.getElementById('edit-product-form').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        async function saveEditProduct(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById('edit-product-id').value);
+
+            const name = document.getElementById('edit-product-name').value;
+            const price = parseFloat(document.getElementById('edit-product-price').value);
+            const image = document.getElementById('edit-product-image').value;
+            const category = document.getElementById('edit-product-category').value;
+            const stock = parseInt(document.getElementById('edit-product-stock').value);
+            const phone = document.getElementById('edit-product-phone').value;
+            const description = `${name} from ${currentUser.name}`;
+
+            try {
+                const response = await fetch(`${API_URL}/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, price, image, category, stock, phone, description })
+                });
+
+                if (response.ok) {
+                    await fetchProducts();
+                    renderFarmerDashboard();
+                    document.getElementById('edit-product-form').style.display = 'none';
+                    alert('Product updated successfully!');
+                }
+            } catch (error) {
+                console.error("Error updating product:", error);
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            try {
+                const response = await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    await fetchProducts();
+                    renderFarmerDashboard();
+                    alert('Product deleted!');
+                }
+            } catch (error) {
+                console.error("Error deleting product:", error);
+            }
+        }
+
+        function renderCustomerDashboard() {
+            const t = translations[currentLanguage];
+            const profileDiv = document.getElementById('customer-profile');
+            profileDiv.innerHTML = `
+                <h2>${t.customerProfileTitle}</h2>
+                <p><strong>${t.nameLabel}</strong> ${currentUser.name}</p>
+                <p><strong>${t.emailLabel}</strong> ${currentUser.email}</p>
+            `;
+
+            const historyDiv = document.getElementById('order-history');
+            historyDiv.innerHTML = `<h2>${t.orderHistoryTitle}</h2>`;
+            const userOrders = orders.filter(o => o.userId === currentUser.id);
+            userOrders.forEach(order => {
+                const orderDiv = document.createElement('div');
+                orderDiv.innerHTML = `
+                    <p><strong>Order ID:</strong> ${order.id}</p>
+                    <p><strong>Date:</strong> ${new Date(order.date).toLocaleDateString()}</p>
+                    <p><strong>${t.totalLabel}</strong> ₹${order.total}</p>
+                    <p><strong>Items:</strong> ${order.items.map(item => item.name).join(', ')}</p>
+                    <hr>
+                `;
+                historyDiv.appendChild(orderDiv);
+            });
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            grid.innerHTML = '';
+            standardCatalog.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-name">${item.name}</div>
+                        <div style="color: #666; margin-bottom: 0.5rem;">Category: ${item.category}</div>
+                        <button class="btn" style="width: 100%;" onclick="openCatalogForm(${index})">Sell This Item</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openCatalogForm(index) {
+            document.getElementById('catalog-item-index').value = index;
+            document.getElementById('catalog-price').value = '';
+            document.getElementById('catalog-stock').value = '';
+            document.getElementById('catalog-phone').value = '';
+            document.getElementById('catalog-form-modal').style.display = 'flex';
+        }
+
+        async function addFromCatalog(event) {
+            event.preventDefault();
+            const index = document.getElementById('catalog-item-index').value;
+            const item = standardCatalog[index];
+            const price = parseFloat(document.getElementById('catalog-price').value);
+            const stock = parseInt(document.getElementById('catalog-stock').value);
+            const phone = document.getElementById('catalog-phone').value;
+            const description = `${item.name} from ${currentUser.name}`;
+
+            try {
+                const response = await fetch(`${API_URL}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: item.name,
+                        price,
+                        image: item.image,
+                        category: item.category,
+                        farmer: currentUser.name,
+                        phone,
+                        stock,
+                        description
+                    })
+                });
+
+                if (response.ok) {
+                    await fetchProducts();
+                    renderFarmerDashboard();
+                    document.getElementById('catalog-form-modal').style.display = 'none';
+                    showPage('farmer-dashboard');
+                    alert(`${item.name} has been added to your products!`);
+                }
+            } catch (error) {
+                console.error("Error adding catalog product:", error);
+            }
+        }
+    </script>
+</body>
+
+</html>
